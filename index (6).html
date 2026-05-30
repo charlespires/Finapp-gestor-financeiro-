@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinApp - Finanças, Comunidade & Loteria</title>
+    <!-- Ícones do FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #1877f2; /* Azul estilo Facebook */
+            --primary-hover: #166fe5;
+            --success-color: #42b72a; 
+            --danger-color: #f02849;
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #050505;
+            --text-secondary: #65676b;
+            --border-color: #e4e6eb;
+            --gold-color: #ffb300;
+            --admin-color: #e65100;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* TELA DE LOGIN / CADASTRO */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: var(--bg-color);
+            z-index: 1000;
+        }
+        .auth-card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .auth-logo {
+            color: var(--primary-color);
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .auth-toggle-text {
+            margin-top: 15px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        .auth-toggle-text span {
+            color: var(--primary-color);
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .auth-toggle-text span:hover {
+            text-decoration: underline;
+        }
+        .auth-helper-box {
+            background-color: #f5f6f7;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 15px;
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        /* INTERFACE DO APLICATIVO (Oculta antes do Login) */
+        .app-wrapper {
+            display: none; /* Controlado via JS */
+            flex-direction: column;
+            height: 100vh;
+            width: 100%;
+        }
+
+        /* Barra Superior */
+        header {
+            background-color: var(--card-bg);
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+            z-index: 10;
+        }
+
+        .logo {
+            color: var(--primary-color);
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-toggle {
+            background-color: #fff;
+            border: 2px solid var(--admin-color);
+            color: var(--admin-color);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+            display: none; /* Apenas visível se a conta logada for admin */
+        }
+        .admin-toggle.active {
+            background-color: var(--admin-color);
+            color: white;
+        }
+
+        .btn-logout {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+        .btn-logout:hover {
+            background-color: #f5f6f7;
+            color: var(--danger-color);
+        }
+
+        .user-badge {
+            background: linear-gradient(135deg, #ff9800, #ff5722);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+        }
+
+        /* Estrutura Principal */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Menu de Navegação Lateral */
+        nav {
+            width: 260px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 15px 10px;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border: none;
+            background: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--bg-color);
+            color: var(--primary-color);
+        }
+
+        .nav-btn.active {
+            background-color: #e7f3ff;
+            color: var(--primary-color);
+        }
+
+        /* Área de Conteúdo */
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .tab-content {
+            display: none;
+            width: 100%;
+            max-width: 700px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards Estilizados */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 18px;
+            color: #1c1e21;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Mensagem Diária */
+        .daily-tip {
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            border-left: 5px solid var(--primary-color);
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .daily-tip h4 {
+            color: var(--primary-color);
+            margin-bottom: 6px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .daily-tip p {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #1c1e21;
+        }
+
+        /* Formulários */
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 15px;
+            background-color: #f5f6f7;
+            outline: none;
+            transition: all 0.2s;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 2px #e7f3ff;
+        }
+        button.btn-submit {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button.btn-submit:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* Seção do Link de Pagamento */
+        .payment-banner {
+            background: linear-gradient(135deg, #673ab7, #512da8);
+            color: white;
+            padding: 22px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(103,58,183,0.25);
+        }
+        .payment-banner h3 {
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+        .payment-banner p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        .btn-pay {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #42b72a;
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        .btn-pay:hover {
+            transform: scale(1.04);
+            background-color: #36a420;
+        }
+
+        /* Aba Feed */
+        .feed-creator textarea {
+            resize: none;
+        }
+        .post {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            padding: 18px;
+            margin-bottom: 15px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .post-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background-color: #1877f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+        .post-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #050505;
+        }
+        .post-info span {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .post-content {
+            font-size: 15px;
+            line-height: 1.5;
+            color: #050505;
+            white-space: pre-wrap;
+        }
+
+        /* Aba Finanças */
+        .finance-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .summary-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 18px 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .summary-box h3 {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .summary-box p {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .summary-box.total p { color: var(--primary-color); }
+        .summary-box.entradas p { color: var(--success-color); }
+        .summary-box.saidas p { color: var(--danger-color); }
+
+        .transaction-list {
+            margin-top: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 15px;
+        }
+        .transaction-item.entrada { border-left: 4px solid var(--success-color); }
+        .transaction-item.saida { border-left: 4px solid var(--danger-color); }
+
+        /* Aba Calculadora */
+        .calc-result {
+            margin-top: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 18px;
+            border: 1px solid var(--border-color);
+        }
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+        .result-row.highlight {
+            font-weight: bold;
+            font-size: 19px;
+            color: var(--success-color);
+            border-top: 1px solid #e4e6eb;
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+
+        /* Aba Jogo da Mega Sena */
+        .lotto-inputs-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .lotto-input {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .admin-panel {
+            background-color: #fff3e0;
+            border: 2px dashed var(--admin-color);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .admin-panel .lotto-input {
+            border: 1px solid var(--admin-color);
+            background-color: #fff;
+        }
+        .balls-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .ball {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: #209869; /* Verde Mega Sena */
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+            animation: popBall 0.3s ease;
+        }
+        .ball.matched {
+            background-color: var(--gold-color);
+            color: #000;
+            border: 2px solid #fff;
+            transform: scale(1.1);
+        }
+        @keyframes popBall {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .lotto-results-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        /* Aba Ranking */
+        .ranking-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .ranking-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        .ranking-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .rank-number {
+            font-weight: bold;
+            font-size: 16px;
+            width: 30px;
+            text-align: center;
+        }
+        .rank-number.first { color: #ffd700; font-size: 22px; }
+        .rank-number.second { color: #c0c0c0; font-size: 20px; }
+        .rank-number.third { color: #cd7f32; font-size: 18px; }
+        
+        .rank-name {
+            font-weight: 600;
+        }
+        .rank-points {
+            font-weight: bold;
+            color: var(--primary-color);
+            background-color: #fff;
+            padding: 5px 12px;
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Responsividade (Telas Menores/Celular) */
+        @media(max-width: 768px) {
+            body {
+                overflow: auto;
+            }
+            .main-container {
+                flex-direction: column;
+                overflow: visible;
+            }
+            nav {
+                width: 100%;
+                flex-direction: row;
+                overflow-x: auto;
+                padding: 10px;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                position: sticky;
+                top: 0;
+                z-index: 5;
+            }
+            .nav-btn {
+                padding: 10px 14px;
+                font-size: 14px;
+                white-space: nowrap;
+                gap: 6px;
+            }
+            .content-area {
+                overflow-y: visible;
+                padding: 12px;
+            }
+            .finance-summary {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .lotto-inputs-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE AUTENTICAÇÃO (LOGIN / REGISTRO) -->
+    <div class="auth-container" id="authScreen">
+        <!-- Card de Login -->
+        <div class="auth-card" id="loginCard">
+            <div class="auth-logo"><i class="fa-solid fa-wallet"></i> FinApp</div>
+            <h3 style="margin-bottom: 20px; color: #1c1e21;">Acessar Conta</h3>
+            <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" id="loginEmail" placeholder="seuemail@exemplo.com">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="loginPassword" placeholder="Sua senha">
+            </div>
+            <button class="btn-submit" onclick="handleLogin()">Entrar</button>
+            
+            <p class="auth-toggle-text">Não tem uma conta? <span onclick="toggleAuthForms(true)">Cadastre-se</span></p>
+            
+            <div class="auth-helper-box">
+                <strong>💡 Contas de demonstração prontas:</strong><br>
+                • <strong>Usuário:</strong> user@teste.com | senha: 123<br>
+                • <strong>Admin:</strong> admin@teste.com | senha: admin
+            </div>
+        </div>
+
+        <!-- Card de Cadastro -->
+        <div class="auth-card" id="registerCard" style="display: none;">
+            <div class="auth-logo"><i class="fa-solid fa-wallet"></i> FinApp</div>
+            <h3 style="margin-bottom: 20px; color: #1c1e21;">Criar Nova Conta</h3>
+            <div class="form-group">
+                <label>Nome Completo</label>
+                <input type="text" id="regName" placeholder="Ex: João da Silva">
+            </div>
+            <div class="form-group">
+                <label>E-mail</label>
+                <input type="email" id="regEmail" placeholder="seuemail@exemplo.com">
+            </div>
+            <div class="form-group">
+                <label>Senha</label>
+                <input type="password" id="regPassword" placeholder="Crie uma senha estável">
+            </div>
+            <button class="btn-submit" style="background-color: var(--success-color);" onclick="handleRegister()">Registrar e Entrar</button>
+            
+            <p class="auth-toggle-text">Já possui conta? <span onclick="toggleAuthForms(false)">Faça Login</span></p>
+        </div>
+    </div>
+
+
+    <!-- CONTEDOR INTEGRAÇÃO DO APLICATIVO -->
+    <div class="app-wrapper" id="appWrapper">
+        
+        <!-- Topbar (Barra Superior) -->
+        <header>
+            <div class="logo">
+                <i class="fa-solid fa-wallet"></i> FinApp
+            </div>
+            <div class="header-right">
+                <!-- Painel Admin Toggle (Oculto por padrão, aparece se a conta logada for do admin) -->
+                <button id="adminBtn" class="admin-toggle" onclick="toggleAdminMode()">
+                    <i class="fa-solid fa-user-gear"></i> Modo: Usuário
+                </button>
+                <div class="user-badge">
+                    <i class="fa-solid fa-trophy"></i> <span id="myPointsDisplay">0</span> PTS
+                </div>
+                <button class="btn-logout" onclick="handleLogout()"><i class="fa-solid fa-sign-out-alt"></i> Sair</button>
+            </div>
+        </header>
+
+        <!-- Container Principal -->
+        <div class="main-container">
+            
+            <!-- Menu Lateral / Abas -->
+            <nav>
+                <button class="nav-btn active" onclick="switchTab('feed')">
+                    <i class="fa-solid fa-home"></i> Feed Social
+                </button>
+                <button class="nav-btn" onclick="switchTab('financas')">
+                    <i class="fa-solid fa-chart-line"></i> Minhas Finanças
+                </button>
+                <button class="nav-btn" onclick="switchTab('calculadora')">
+                    <i class="fa-solid fa-calculator"></i> Juros Compostos
+                </button>
+                <button class="nav-btn" onclick="switchTab('loteria')">
+                    <i class="fa-solid fa-clover"></i> Jogo Loteria
+                </button>
+                <button class="nav-btn" onclick="switchTab('ranking')">
+                    <i class="fa-solid fa-ranking-star"></i> Ranking
+                </button>
+            </nav>
+
+            <!-- Área de Conteúdo Único -->
+            <div class="content-area">
+
+                <!-- ABA 1: FEED SOCIAL -->
+                <div id="feed" class="tab-content active">
+                    <!-- Caixa de Mensagem Diária -->
+                    <div class="daily-tip">
+                        <h4><i class="fa-solid fa-lightbulb"></i> Insight Financeiro do Dia</h4>
+                        <p id="dailyTipText">Buscando o conselho financeiro de hoje...</p>
+                    </div>
+
+                    <!-- Banner com Link do Mercado Pago -->
+                    <div class="payment-banner">
+                        <h3>🚀 Suba no Ranking Agora!</h3>
+                        <p>Apoie nossa comunidade clicando no link de pagamento abaixo. Ao abrir o link de apoio, você garante instantaneamente <strong>+50 Pontos</strong> no Ranking Geral!</p>
+                        <a href="https://mpago.la/2V2jmNU" target="_blank" class="btn-pay" onclick="claimPaymentPoints()">
+                            <i class="fa-solid fa-credit-card"></i> Clicar e Ganhar 50 PTS
+                        </a>
+                    </div>
+
+                    <!-- Criar Postagem -->
+                    <div class="card">
+                        <h2><i class="fa-solid fa-pen"></i> Criar Publicação</h2>
+                        <div class="feed-creator">
+                            <textarea id="postInput" rows="3" placeholder="Compartilhe uma dica ou aprendizado de hoje... (Ganhe 1 ponto!)"></textarea>
+                            <button class="btn-submit" style="margin-top: 10px;" onclick="submitPost()">Publicar no Feed</button>
+                        </div>
+                    </div>
+
+                    <!-- Container dos Posts -->
+                    <div id="feedPostsContainer"></div>
+                </div>
+
+                <!-- ABA 2: ENTRADA E SAÍDA DE VALORES -->
+                <div id="financas" class="tab-content">
+                    <!-- Cards de Saldo -->
+                    <div class="finance-summary">
+                        <div class="summary-box entradas">
+                            <h3>Entradas</h3>
+                            <p id="totalEntradas">R$ 0,00</p>
+                        </div>
+                        <div class="summary-box saidas">
+                            <h3>Saídas</h3>
+                            <p id="totalSaidas">R$ 0,00</p>
+                        </div>
+                        <div class="summary-box total">
+                            <h3>Saldo Total</h3>
+                            <p id="saldoTotal">R$ 0,00</p>
+                        </div>
+                    </div>
+
+                    <!-- Formulário de Transações -->
+                    <div class="card">
+                        <h2><i class="fa-solid fa-plus-minus"></i> Novo Lançamento</h2>
+                        <div class="form-group">
+                            <label>Descrição</label>
+                            <input type="text" id="finDesc" placeholder="Ex: Salário, Aluguel, Mercado...">
+                        </div>
+                        <div class="form-group">
+                            <label>Valor (R$)</label>
+                            <input type="number" id="finValue" step="0.01" placeholder="0,00">
+                        </div>
+                        <div class="form-group">
+                            <label>Tipo</label>
+                            <select id="finType">
+                                <option value="entrada">Entrada (+)</option>
+                                <option value="saida">Saída (-)</option>
+                            </select>
+                        </div>
+                        <button class="btn-submit" onclick="addTransaction()">Adicionar Transação</button>
+                    </div>
+
+                    <!-- Lista de Histórico -->
+                    <div class="card">
+                        <h2><i class="fa-solid fa-history"></i> Histórico de Movimentações</h2>
+                        <div class="transaction-list" id="transactionListContainer"></div>
+                    </div>
+                </div>
+
+                <!-- ABA 3: CALCULADORA DE JUROS COMPOSTOS -->
+                <div id="calculadora" class="tab-content">
+                    <div class="card">
+                        <h2><i class="fa-solid fa-percent"></i> Calculadora de Juros Compostos</h2>
+                        <div class="form-group">
+                            <label>Capital Inicial (R$)</label>
+                            <input type="number" id="calcCapital" placeholder="Ex: 1000">
+                        </div>
+                        <div class="form-group">
+                            <label>Aporte Mensal (R$ - Opcional)</label>
+                            <input type="number" id="calcAporte" value="0" placeholder="Ex: 100">
+                        </div>
+                        <div class="form-group">
+                            <label>Taxa de Juros (% ao mês)</label>
+                            <input type="number" id="calcTaxa" step="0.01" placeholder="Ex: 1">
+                        </div>
+                        <div class="form-group">
+                            <label>Tempo (Meses)</label>
+                            <input type="number" id="calcTempo" placeholder="Ex: 12">
+                        </div>
+                        <button class="btn-submit" onclick="calculateCompoundInterest()">Calcular Rentabilidade</button>
+
+                        <!-- Resultados ocultos inicialmente -->
+                        <div class="calc-result" id="calcResultBox" style="display: none;">
+                            <div class="result-row">
+                                <span>Total Investido:</span>
+                                <span id="resInvestido" style="font-weight: 600;">R$ 0,00</span>
+                            </div>
+                            <div class="result-row">
+                                <span>Total em Juros:</span>
+                                <span id="resJuros" style="font-weight: 600; color: var(--success-color);">R$ 0,00</span>
+                            </div>
+                            <div class="result-row highlight">
+                                <span>Saldo Total Bruto:</span>
+                                <span id="resMontante">R$ 0,00</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA 4: JOGO DA LOTERIA -->
+                <div id="loteria" class="tab-content">
+                    <div class="card">
+                        <h2><i class="fa-solid fa-clover" style="color: #209869;"></i> Acompanhamento da Mega Sena</h2>
+                        <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 15px;">
+                            Escolha suas 6 dezenas de <strong>1 a 60</strong> abaixo para salvar seu bilhete. O sorteio oficial é inserido <strong>manualmente</strong> pelo Administrador. Cada acerto confere <strong>+10 pontos</strong>!
+                        </p>
+                        
+                        <div class="lotto-inputs-grid">
+                            <input type="number" class="lotto-input" id="num1" min="1" max="60" placeholder="Nº 1">
+                            <input type="number" class="lotto-input" id="num2" min="1" max="60" placeholder="Nº 2">
+                            <input type="number" class="lotto-input" id="num3" min="1" max="60" placeholder="Nº 3">
+                            <input type="number" class="lotto-input" id="num4" min="1" max="60" placeholder="Nº 4">
+                            <input type="number" class="lotto-input" id="num5" min="1" max="60" placeholder="Nº 5">
+                            <input type="number" class="lotto-input" id="num6" min="1" max="60" placeholder="Nº 6">
+                        </div>
+                        
+                        <button class="btn-submit" style="background-color: #209869;" onclick="saveUserTicket()">Salvar Meu Bilhete</button>
+
+                        <!-- Painel de Sorteio MANUAL - Visível apenas para o Administrador -->
+                        <div id="adminPanel" class="admin-panel" style="display: none;">
+                            <h4 style="color: var(--admin-color); margin-bottom: 8px;"><i class="fa-solid fa-lock"></i> Painel Exclusivo do Administrador (Entrada Manual)</h4>
+                            <p style="font-size: 13px; color: #555; margin-bottom: 12px;">Insira abaixo as 6 dezenas oficiais sorteadas na loteria para computar os pontos:</p>
+                            
+                            <div class="lotto-inputs-grid">
+                                <input type="number" class="lotto-input" id="adminNum1" min="1" max="60" placeholder="Nº 1">
+                                <input type="number" class="lotto-input" id="adminNum2" min="1" max="60" placeholder="Nº 2">
+                                <input type="number" class="lotto-input" id="adminNum3" min="1" max="60" placeholder="Nº 3">
+                                <input type="number" class="lotto-input" id="adminNum4" min="1" max="60" placeholder="Nº 4">
+                                <input type="number" class="lotto-input" id="adminNum5" min="1" max="60" placeholder="Nº 5">
+                                <input type="number" class="lotto-input" id="adminNum6" min="1" max="60" placeholder="Nº 6">
+                            </div>
+
+                            <button class="btn-submit" style="background-color: var(--admin-color);" onclick="executeAdminManualDraw()">Publicar Sorteio Manual</button>
+                        </div>
+
+                        <!-- Exibição de Resultados Históricos -->
+                        <div id="lottoResultsPanel" class="lotto-results-box" style="display: none;">
+                            <h4 style="margin-bottom: 10px; font-weight: 600;">Resultado do Último Sorteio Oficial:</h4>
+                            <div class="balls-container" id="ballsContainer"></div>
+                            <p id="lottoFeedbackText" style="margin-top: 15px; font-weight: bold; font-size: 16px;"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ABA 5: RANKING -->
+                <div id="ranking" class="tab-content">
+                    <div class="card">
+                        <h2><i class="fa-solid fa-trophy" style="color: #ffd700;"></i> Ranking de Engajamento</h2>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 15px;">
+                            Publique no feed (<strong>+1 ponto</strong>), use o link de apoio (<strong>+50 pontos</strong>) ou acerte os números informados pelo Administrador (<strong>+10 pontos por número</strong>).
+                        </p>
+                        <div class="ranking-list" id="rankingListContainer"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- REGRAS DE NEGÓCIO E LÓGICA DO APP -->
+    <script>
+        // Banco de Dados local persistente para guardar múltiplos usuários e sessões
+        let appData = {
+            usersDatabase: [
+                { name: "Membro Demonstrativo", email: "user@teste.com", password: "123", points: 0, ticket: [], role: "user" },
+                { name: "Administrador Geral", email: "admin@teste.com", password: "admin", points: 0, ticket: [], role: "admin" }
+            ],
+            currentUser: null, // Guardará o objeto do usuário logado na sessão ativa
+            isAdminMode: false,
+            rankingFake: [
+                { name: "Lucas Silva", points: 120 },
+                { name: "Mariana Costa", points: 85 },
+                { name: "Pedro Henrique", points: 52 },
+                { name: "Ana Souza", points: 30 }
+            ],
+            posts: [
+                { author: "Mariana Costa", content: "Organizei minhas contas hoje usando a aba de Finanças e descobri que estava gastando muito com assinaturas bobas!", date: "Há 2 horas" },
+                { author: "Lucas Silva", content: "Os juros compostos são impressionantes a longo prazo. Fiz uma simulação aqui para 10 anos e o resultado é incrível.", date: "Há 4 horas" }
+            ],
+            transactions: [],
+            lastDrawnNumbers: []
+        };
+
+        const dailyMessages = [
+            "Pague-se primeiro: Sempre que receber seus rendimentos, separe pelo menos 10% para os seus investimentos antes de começar a pagar as contas.",
+            "Evite compras por impulso: Se gostou de algo, espere 24 horas antes de comprar. Isso te ajuda a avaliar se é uma necessidade ou apenas um desejo passageiro.",
+            "A reserva de emergência serve para trazer paz. Monte um colchão financeiro equivalente a 3 ou 6 meses do seu custo de vida em um investimento seguro e de resgate rápido.",
+            "Cuidado com os pequenos gastos: Um cafezinho ou lanche extra todos os dias pode parecer pouco, mas somados no final do ano representam uma grande quantia.",
+            "O tempo é o melhor amigo dos juros compostos. Começar cedo com pouco dinheiro é mais avantajado do que começar tarde tentando economizar muito."
+        ];
+
+        document.addEventListener("DOMContentLoaded", () => {
+            if(localStorage.getItem('finapp_auth_complete_data')) {
+                appData = JSON.parse(localStorage.getItem('finapp_auth_complete_data'));
+            }
+            
+            // Força desativação preventiva do painel administrativo e checa sessão
+            appData.isAdminMode = false;
+            if(appData.currentUser) {
+                showAppInterface();
+            } else {
+                showAuthInterface();
+            }
+        });
+
+        function save() {
+            localStorage.setItem('finapp_auth_complete_data', JSON.stringify(appData));
+        }
+
+        /* --- FLUXO DE LOGIN E CADASTRO VIA E-MAIL --- */
+
+        function toggleAuthForms(toRegister) {
+            document.getElementById("loginCard").style.display = toRegister ? "none" : "block";
+            document.getElementById("registerCard").style.display = toRegister ? "block" : "none";
+        }
+
+        function handleLogin() {
+            const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+            const pass = document.getElementById("loginPassword").value;
+
+            if(!email || !pass) {
+                alert("Preencha todos os campos!");
+                return;
+            }
+
+            const foundUser = appData.usersDatabase.find(u => u.email === email && u.password === pass);
+
+            if(foundUser) {
+                appData.currentUser = foundUser;
+                save();
+                showAppInterface();
+            } else {
+                alert("E-mail ou senha incorretos!");
+            }
+        }
+
+        function handleRegister() {
+            const name = document.getElementById("regName").value.trim();
+            const email = document.getElementById("regEmail").value.trim().toLowerCase();
+            const pass = document.getElementById("regPassword").value;
+
+            if(!name || !email || !pass) {
+                alert("Por favor, preencha todos os campos do cadastro.");
+                return;
+            }
+
+            const emailExists = appData.usersDatabase.some(u => u.email === email);
+            if(emailExists) {
+                alert("Este e-mail já está cadastrado no sistema!");
+                return;
+            }
+
+            const newUser = {
+                name: name,
+                email: email,
+                password: pass,
+                points: 0,
+                ticket: [],
+                role: "user" // Novos cadastrados entram como membros comuns
+            };
+
+            appData.usersDatabase.push(newUser);
+            appData.currentUser = newUser;
+            
+            save();
+            showAppInterface();
+        }
+
+        function handleLogout() {
+            appData.currentUser = null;
+            appData.isAdminMode = false;
+            save();
+            showAuthInterface();
+        }
+
+        function showAuthInterface() {
+            document.getElementById("authScreen").style.display = "flex";
+            document.getElementById("appWrapper").style.display = "none";
+            // Limpa formulários de entrada
+            document.getElementById("loginEmail").value = "";
+            document.getElementById("loginPassword").value = "";
+            document.getElementById("regName").value = "";
+            document.getElementById("regEmail").value = "";
+            document.getElementById("regPassword").value = "";
+        }
+
+        function showAppInterface() {
+            document.getElementById("authScreen").style.display = "none";
+            document.getElementById("appWrapper").style.display = "flex";
+            
+            // Configurar visibilidade do botão administrativo conforme permissão da conta
+            const adminBtn = document.getElementById("adminBtn");
+            if(appData.currentUser.role === "admin") {
+                adminBtn.style.display = "block";
+            } else {
+                adminBtn.style.display = "none";
+            }
+
+            loadDailyMessage();
+            updateInterface();
+            loadSavedTicketForm();
+        }
+
+        /* --- FIM DO FLUXO DE LOGIN --- */
+
+
+        // Alternador do modo Administrador / Usuário
+        function toggleAdminMode() {
+            if(appData.currentUser.role !== "admin") return;
+
+            appData.isAdminMode = !appData.isAdminMode;
+            const btn = document.getElementById("adminBtn");
+            const adminPanel = document.getElementById("adminPanel");
+            
+            if(appData.isAdminMode) {
+                btn.innerHTML = '<i class="fa-solid fa-user-shield"></i> Modo: Admin';
+                btn.classList.add("active");
+                adminPanel.style.display = "block";
+                alert("Modo Administrador ativado. Insira manualmente as dezenas na aba 'Jogo Loteria'.");
+            } else {
+                btn.innerHTML = '<i class="fa-solid fa-user-gear"></i> Modo: Usuário';
+                btn.classList.remove("active");
+                adminPanel.style.display = "none";
+            }
+        }
+
+        // Troca de Abas
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            
+            const btnActive = Array.from(document.querySelectorAll('.nav-btn')).find(btn => btn.getAttribute('onclick').includes(tabId));
+            if(btnActive) btnActive.classList.add('active');
+        }
+
+        function loadDailyMessage() {
+            const day = new Date().getDate();
+            const index = day % dailyMessages.length;
+            document.getElementById("dailyTipText").innerText = dailyMessages[index];
+        }
+
+        function syncCurrentUserState() {
+            // Sincroniza os pontos e propriedades do usuário ativo de volta para a tabela indexada
+            if(appData.currentUser) {
+                let dbIndex = appData.usersDatabase.findIndex(u => u.email === appData.currentUser.email);
+                if(dbIndex !== -1) {
+                    appData.usersDatabase[dbIndex] = appData.currentUser;
+                }
+            }
+        }
+
+        function updateInterface() {
+            if(!appData.currentUser) return;
+            document.getElementById("myPointsDisplay").innerText = appData.currentUser.points;
+            renderFeed();
+            renderFinance();
+            renderRanking();
+            renderLottoResultSection();
+        }
+
+        // POSTAR NO FEED
+        function submitPost() {
+            const input = document.getElementById("postInput");
+            const text = input.value.trim();
+            
+            if(!text) {
+                alert("Digite algo para publicar!");
+                return;
+            }
+
+            appData.posts.unshift({
+                author: appData.currentUser.name,
+                content: text,
+                date: "Agora mesmo"
+            });
+
+            appData.currentUser.points += 1;
+            input.value = "";
+            
+            syncCurrentUserState();
+            save();
+            updateInterface();
+        }
+
+        function renderFeed() {
+            const container = document.getElementById("feedPostsContainer");
+            container.innerHTML = "";
+            appData.posts.forEach(post => {
+                const initials = post.author.substring(0, 2).toUpperCase();
+                container.innerHTML += `
+                    <div class="post">
+                        <div class="post-header">
+                            <div class="post-avatar">${initials}</div>
+                            <div class="post-info">
+                                <h4>${post.author}</h4>
+                                <span>${post.date}</span>
+                            </div>
+                        </div>
+                        <div class="post-content">${post.content}</div>
+                    </div>
+                `;
+            });
+        }
+
+        // LINK DE APOIO
+        function claimPaymentPoints() {
+            appData.currentUser.points += 50;
+            syncCurrentUserState();
+            save();
+            updateInterface();
+            alert("Sucesso! Você ganhou +50 pontos por acessar o link de apoio.");
+        }
+
+        // FLUXO DE CAIXA
+        function addTransaction() {
+            const desc = document.getElementById("finDesc").value.trim();
+            const val = parseFloat(document.getElementById("finValue").value);
+            const type = document.getElementById("finType").value;
+
+            if(!desc || isNaN(val) || val <= 0) {
+                alert("Preencha os campos de transação corretamente!");
+                return;
+            }
+
+            appData.transactions.unshift({ desc, value: val, type, userEmail: appData.currentUser.email });
+            document.getElementById("finDesc").value = "";
+            document.getElementById("finValue").value = "";
+            save();
+            renderFinance();
+        }
+
+        function renderFinance() {
+            let ent = 0, sai = 0;
+            const container = document.getElementById("transactionListContainer");
+            container.innerHTML = "";
+
+            // Filtra as finanças apenas do usuário ativo atual
+            const userTransactions = appData.transactions.filter(t => t.userEmail === appData.currentUser.email);
+
+            userTransactions.forEach(t => {
+                if(t.type === 'entrada') ent += t.value;
+                else sai += t.value;
+
+                container.innerHTML += `
+                    <div class="transaction-item ${t.type}">
+                        <span><strong>${t.desc}</strong></span>
+                        <span style="color: ${t.type === 'entrada' ? 'var(--success-color)' : 'var(--danger-color)'}">
+                            ${t.type === 'entrada' ? '+' : '-'} R$ ${t.value.toFixed(2).replace('.', ',')}
+                        </span>
+                    </div>
+                `;
+            });
+
+            const total = ent - sai;
+            document.getElementById("totalEntradas").innerText = `R$ ${ent.toFixed(2).replace('.', ',')}`;
+            document.getElementById("totalSaidas").innerText = `R$ ${sai.toFixed(2).replace('.', ',')}`;
+            const totalEl = document.getElementById("saldoTotal");
+            totalEl.innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            totalEl.style.color = total >= 0 ? "var(--success-color)" : "var(--danger-color)";
+        }
+
+        // CALCULADORA
+        function calculateCompoundInterest() {
+            const capital = parseFloat(document.getElementById("calcCapital").value);
+            const aporte = parseFloat(document.getElementById("calcAporte").value) || 0;
+            const taxa = parseFloat(document.getElementById("calcTaxa").value) / 100;
+            const tempo = parseInt(document.getElementById("calcTempo").value);
+
+            if(isNaN(capital) || isNaN(taxa) || isNaN(tempo) || tempo <= 0) {
+                alert("Preencha os campos obrigatórios corretamente!");
+                return;
+            }
+
+            let totalInvestido = capital + (aporte * tempo);
+            let montante = capital * Math.pow(1 + taxa, tempo);
+
+            for (let i = 1; i <= tempo; i++) {
+                montante += aporte * Math.pow(1 + taxa, tempo - i);
+            }
+
+            let juros = montante - totalInvestido;
+            document.getElementById("resInvestido").innerText = `R$ ${totalInvestido.toFixed(2).replace('.', ',')}`;
+            document.getElementById("resJuros").innerText = `R$ ${juros.toFixed(2).replace('.', ',')}`;
+            document.getElementById("resMontante").innerText = `R$ ${montante.toFixed(2).replace('.', ',')}`;
+            document.getElementById("calcResultBox").style.display = "block";
+        }
+
+        /* --- MÓDULO DE LOTERIA (ENTRADA MANUAL) --- */
+
+        function saveUserTicket() {
+            let tempTicket = [];
+            let isValid = true;
+
+            for (let i = 1; i <= 6; i++) {
+                let val = parseInt(document.getElementById("num" + i).value);
+                if (isNaN(val) || val < 1 || val > 60) isValid = false;
+                tempTicket.push(val);
+            }
+
+            if (!isValid) {
+                alert("Escolha 6 números válidos de 1 a 60.");
+                return;
+            }
+
+            if (new Set(tempTicket).size !== 6) {
+                alert("Não repita números em seu bilhete.");
+                return;
+            }
+
+            appData.currentUser.ticket = tempTicket;
+            syncCurrentUserState();
+            save();
+            alert("Seu bilhete foi salvo! Aguarde a inserção dos números pelo Administrador.");
+        }
+
+        function loadSavedTicketForm() {
+            // Limpa campos primeiro
+            for(let i = 1; i <= 6; i++) { document.getElementById("num" + i).value = ""; }
+            
+            if(appData.currentUser && appData.currentUser.ticket && appData.currentUser.ticket.length === 6) {
+                for(let i = 1; i <= 6; i++) {
+                    document.getElementById("num" + i).value = appData.currentUser.ticket[i-1];
+                }
+            }
+        }
+
+        // Administrador digita manualmente os números reais
+        function executeAdminManualDraw() {
+            if (!appData.isAdminMode || appData.currentUser.role !== "admin") {
+                alert("Acesso Negado! Apenas o Administrador pode inserir o sorteio.");
+                return;
+            }
+
+            let manualDraw = [];
+            let isValid = true;
+
+            for (let i = 1; i <= 6; i++) {
+                let val = parseInt(document.getElementById("adminNum" + i).value);
+                if (isNaN(val) || val < 1 || val > 60) isValid = false;
+                manualDraw.push(val);
+            }
+
+            if (!isValid) {
+                alert("Por favor Administrador, defina 6 números válidos entre 1 e 60.");
+                return;
+            }
+
+            if (new Set(manualDraw).size !== 6) {
+                alert("O sorteio não pode conter números repetidos.");
+                return;
+            }
+
+            manualDraw.sort((a, b) => a - b);
+            appData.lastDrawnNumbers = manualDraw;
+
+            // Varre TODOS os usuários cadastrados na base de dados para dar os pontos de acertos de forma coletiva
+            appData.usersDatabase.forEach(user => {
+                let userHits = 0;
+                if (user.ticket && user.ticket.length === 6) {
+                    user.ticket.forEach(n => {
+                        if (manualDraw.includes(n)) userHits++;
+                    });
+                    user.points += (userHits * 10);
+                }
+            });
+
+            // Atualiza o objeto da sessão atual para sincronismo de tela imediato
+            const updatedMe = appData.usersDatabase.find(u => u.email === appData.currentUser.email);
+            if(updatedMe) appData.currentUser = updatedMe;
+
+            // Simular acertos adicionais no Ranking Fake dos Bots
+            appData.rankingFake.forEach(bot => {
+                let botHits = Math.floor(Math.random() * 3); 
+                bot.points += (botHits * 10);
+            });
+
+            // Limpa campos de inserção do admin
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById("adminNum" + i).value = "";
+            }
+
+            save();
+            updateInterface();
+
+            alert(`Sorteio Oficial publicado com sucesso! Todos os bilhetes salvos foram processados.`);
+        }
+
+        function renderLottoResultSection() {
+            const panel = document.getElementById("lottoResultsPanel");
+            const container = document.getElementById("ballsContainer");
+            const feedback = document.getElementById("lottoFeedbackText");
+
+            if (!appData.lastDrawnNumbers || appData.lastDrawnNumbers.length === 0) {
+                panel.style.display = "none";
+                return;
+            }
+
+            container.innerHTML = "";
+            let userTicket = appData.currentUser.ticket || [];
+            let hits = 0;
+
+            appData.lastDrawnNumbers.forEach(num => {
+                let matched = userTicket.includes(num);
+                if(matched) hits++;
+                container.innerHTML += `<div class="ball ${matched ? 'matched' : ''}">${String(num).padStart(2, '0')}</div>`;
+            });
+
+            if(userTicket.length === 6) {
+                feedback.innerHTML = `🎯 Seu bilhete teve ${hits} acerto(s)! Você faturou <span style="color: var(--success-color);">+${hits * 10} PTS</span> neste concurso.`;
+            } else {
+                feedback.innerHTML = `⚠️ O sorteio foi cadastrado, mas você não possuía um bilhete ativo para pontuar.`;
+            }
+
+            panel.style.display = "block";
+        }
+
+        // RANKING
+        function renderRanking() {
+            const container = document.getElementById("rankingListContainer");
+            container.innerHTML = "";
+
+            // Copia os bots estáticos
+            let list = [...appData.rankingFake];
+            
+            // Adiciona todos os usuários reais cadastrados na base de dados ao ranking visível
+            appData.usersDatabase.forEach(u => {
+                list.push({ name: u.name, points: u.points, isRealUser: true, email: u.email });
+            });
+
+            // Ordena decrescente por pontos
+            list.sort((a, b) => b.points - a.points);
+
+            list.forEach((item, index) => {
+                let rankVisual = index + 1;
+                let rankClass = "";
+                
+                if (index === 0) { rankVisual = "🥇"; rankClass = "first"; }
+                else if (index === 1) { rankVisual = "🥈"; rankClass = "second"; }
+                else if (index === 2) { rankVisual = "🥉"; rankClass = "third"; }
+
+                const isMe = (item.isRealUser && item.email === appData.currentUser.email) ? "style='background-color: #e7f3ff; border: 1px solid var(--primary-color);'" : "";
+
+                container.innerHTML += `
+                    <div class="ranking-item" ${isMe}>
+                        <div class="ranking-left">
+                            <span class="rank-number ${rankClass}">${rankVisual}</span>
+                            <span class="rank-name">${item.name} ${item.email === "admin@teste.com" ? "<small style='color:var(--admin-color)'>[Admin]</small>" : ""}</span>
+                        </div>
+                        <span class="rank-points">${item.points} PTS</span>
+                    </div>
+                `;
+            });
+        }
+    </script>
+</body>
+</html>
